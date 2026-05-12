@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STELLAR NAVIGATOR — Sol → Próxima Centauri</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <canvas id="space-canvas"></canvas>
+
+  <!-- BOOT SEQUENCE OVERLAY -->
+  <div id="boot-overlay">
+    <div class="boot-content">
+      <div class="boot-logo">STELLAR NAV <span>v4.2.1</span></div>
+      <div class="boot-subtitle">SISTEMA DE NAVEGACIÓN INTERESTELAR</div>
+      <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
+      <div class="boot-status" id="boot-status">Inicializando motor Three.js…</div>
+    </div>
+  </div>
+
+  <!-- TOP STATUS BAR -->
+  <div id="top-bar">
+    <div class="tb-section">
+      <span class="tb-label">MISIÓN</span>
+      <span class="tb-value" id="mission-id">SN-4241</span>
+    </div>
+    <div class="tb-section center-title">
+      ✦ STELLAR NAVIGATOR ✦
+    </div>
+    <div class="tb-section right">
+      <span class="tb-label">ESTADO NAVE</span>
+      <span class="tb-value status-ok" id="ship-status-top">NOMINAL</span>
+    </div>
+  </div>
+
+  <!-- LEFT PANEL — TELEMETRÍA -->
+  <div id="panel-left">
+    <div class="panel-header">◈ TELEMETRÍA</div>
+
+    <div class="tele-block">
+      <div class="tele-label">DESTINO ACTIVO</div>
+      <div class="tele-value accent" id="tele-target">SOL</div>
+    </div>
+
+    <div class="tele-block">
+      <div class="tele-label">DISTANCIA</div>
+      <div class="tele-value" id="tele-distance">0.000 UA</div>
+    </div>
+
+    <div class="tele-block">
+      <div class="tele-label">VELOCIDAD</div>
+      <div class="tele-value" id="tele-speed">0.00 UA/s</div>
+    </div>
+
+    <div class="tele-block">
+      <div class="tele-label">TRAYECTORIA</div>
+      <div class="tele-value" id="tele-trajectory">ESTABLE</div>
+    </div>
+
+    <div class="tele-block">
+      <div class="tele-label">EVENTO ESPACIAL</div>
+      <div class="tele-value warning" id="tele-event">NINGUNO</div>
+    </div>
+
+    <div class="tele-block">
+      <div class="tele-label">TIEMPO VIAJE</div>
+      <div class="tele-value" id="tele-time">00:00:00</div>
+    </div>
+
+    <div class="panel-header mt">◈ MATRIZ TRANSFORM. (4×4)</div>
+    <div id="matrix-display">
+      <table id="matrix-table">
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel-header mt">◈ CORRECCIÓN A⁻¹</div>
+    <div id="inv-matrix-display">
+      <table id="inv-matrix-table">
+        <tbody id="inv-matrix-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL — CONTROLES -->
+  <div id="panel-right">
+    <div class="panel-header">◈ SELECTOR DESTINO</div>
+
+    <div id="destination-list">
+      <button class="dest-btn active" data-target="mercury">☿ MERCURIO</button>
+      <button class="dest-btn" data-target="venus">♀ VENUS</button>
+      <button class="dest-btn" data-target="earth">⊕ TIERRA</button>
+      <button class="dest-btn" data-target="mars">♂ MARTE</button>
+      <button class="dest-btn" data-target="jupiter">♃ JÚPITER</button>
+      <button class="dest-btn" data-target="saturn">♄ SATURNO</button>
+      <button class="dest-btn" data-target="uranus">⛢ URANO</button>
+      <button class="dest-btn" data-target="neptune">♆ NEPTUNO</button>
+      <button class="dest-btn proxima" data-target="proxima">★ PRÓXIMA CENTAURI</button>
+    </div>
+
+    <div class="panel-header mt">◈ PROPULSIÓN</div>
+
+    <div class="speed-ctrl">
+      <label class="tele-label">VELOCIDAD SIMULACIÓN</label>
+      <input type="range" id="speed-slider" min="0.1" max="5" step="0.1" value="1" />
+      <span id="speed-display" class="tele-value">1.0×</span>
+    </div>
+
+    <button id="warp-btn">
+      <span class="warp-icon">⚡</span>
+      WARP DRIVE
+      <span class="warp-sub">ACTIVAR CORRECCIÓN A⁻¹</span>
+    </button>
+
+    <button id="auto-tour-btn">
+      ▶ AUTO-TOUR COMPLETO
+    </button>
+
+    <div class="panel-header mt">◈ EVENTOS ACTIVOS</div>
+    <div id="event-log"></div>
+
+    <div class="panel-header mt">◈ MAPA RUTA</div>
+    <canvas id="minimap" width="220" height="120"></canvas>
+  </div>
+
+  <!-- BOTTOM HUD -->
+  <div id="bottom-hud">
+    <div class="hud-item">
+      <span class="hud-label">POS X</span>
+      <span class="hud-val" id="pos-x">0.000</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">POS Y</span>
+      <span class="hud-val" id="pos-y">0.000</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">POS Z</span>
+      <span class="hud-val" id="pos-z">0.000</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">PITCH</span>
+      <span class="hud-val" id="hud-pitch">0.00°</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">YAW</span>
+      <span class="hud-val" id="hud-yaw">0.00°</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">GRAVEDAD</span>
+      <span class="hud-val" id="hud-gravity">0.000 g</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">RADIACIÓN</span>
+      <span class="hud-val" id="hud-radiation">BAJA</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">WARP</span>
+      <span class="hud-val" id="hud-warp">OFF</span>
+    </div>
+  </div>
+
+  <!-- ARRIVAL NOTIFICATION -->
+  <div id="arrival-toast" class="hidden">
+    <div class="toast-icon">◉</div>
+    <div class="toast-content">
+      <div class="toast-title" id="toast-title">LLEGADA</div>
+      <div class="toast-body" id="toast-body">Sistema alcanzado</div>
+    </div>
+  </div>
+
+  <!-- WARP EFFECT OVERLAY -->
+  <div id="warp-overlay" class="hidden"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/js/java.js"></script>
+</body>
+</html>
